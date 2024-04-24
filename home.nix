@@ -1,9 +1,9 @@
 { config, pkgs, ... }:
 
-with import <nixpkgs> {};
-with builtins;
-with lib;
-with import <home-manager/modules/lib/dag.nix> { inherit lib; };
+# with import <nixpkgs> {};
+# with builtins;
+# with lib;
+# with import <home-manager/modules/lib/dag.nix> { inherit lib; };
 
 {
   # Home Manager needs a bit of information about you and the paths it should
