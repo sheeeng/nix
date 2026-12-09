@@ -11,10 +11,10 @@ let
   # four-space-indented attrset with the same key names in this file.
   terraformHashes = {
     # keep-sorted start
-    "aarch64-darwin" = "sha256-RHAKk9GznZO2p96FPvu6gB8uxGyhggePtqFGoUfX2fk=";
-    "aarch64-linux" = "sha256-5eoiyKeAxoQoQElQ1cOCBWIDGv6H6/m6QEwtPZ3znuE=";
-    "x86_64-darwin" = "sha256-+wMpXa0ZgcReVE/bQ8nbPUJyN6i+HZgboX8X2N8nzjM=";
-    "x86_64-linux" = "sha256-yOCRvjTLf4CQeWSpSETtup0abUwCjjWHypJRKseaWak=";
+    "aarch64-darwin" = "sha256-GeWcNpcSUbnEHITPtktQ3zs69jw1bG3adQvatMLNeDI=";
+    "aarch64-linux" = "sha256-MevdhhgYB0L0/fv2YpGcd0U5P+tYMPixyA4WktNAG88=";
+    "x86_64-darwin" = "sha256-bwnQiKpsGQ3absBPrnOWVaBlkhx55rpKlKajFe7AZ40=";
+    "x86_64-linux" = "sha256-7oQ+8bBcDexxjJhuiFmjJ0mvPpm5pADCE61+73/Wc5s=";
     # keep-sorted end
   };
   terraformSystem = pkgs.stdenv.hostPlatform.system;
