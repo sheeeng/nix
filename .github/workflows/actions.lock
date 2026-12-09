@@ -6,23 +6,23 @@ workflows:
     '.github/workflows/check-nix-evaluation.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
     '.github/workflows/check-nix-flake.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
         - 'determinatesystems/flake-checker-action@v14'
     '.github/workflows/format-with-treefmt.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
     '.github/workflows/review-dependency.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/dependency-review-action@v5.0.1'
     '.github/workflows/run-pre-commit-via-determinate.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
         - 'determinatesystems/magic-nix-cache-action@v15'
     '.github/workflows/run-pre-commit-via-nix.yaml':
         - 'actions/cache@v6.1.0'
@@ -32,25 +32,25 @@ workflows:
         - 'nixbuild/nix-quick-install-action@v36'
     '.github/workflows/show-nix-information.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
         - 'determinatesystems/magic-nix-cache-action@v15'
     '.github/workflows/update-flake-lock.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
         - 'determinatesystems/flake-checker-action@v14'
     '.github/workflows/update-nix-fetchgit-dependencies.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
     '.github/workflows/update-terraform-binary-version.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
         - 'determinatesystems/flake-checker-action@v14'
     '.github/workflows/validate-renovate-configuration.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'determinatesystems/determinate-nix-action@v3.24.3'
+        - 'determinatesystems/determinate-nix-action@v3.24.5'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -72,9 +72,9 @@ dependencies:
         commit: 'sha1-bbc44d14a204704ccc493733616cd1e93a0321ec'
         owner_id: 44036562
         repo_id: 476372928
-    'determinatesystems/determinate-nix-action@v3.24.3':
-        ref: 'v3.24.3'
-        commit: 'sha1-4b040423529d49b1a19ba918742e0aa9aa95031a'
+    'determinatesystems/determinate-nix-action@v3.24.5':
+        ref: 'v3.24.5'
+        commit: 'sha1-d807decd753207f0fad037e6bef17ded35c92b04'
         owner_id: 80991770
         repo_id: 983748827
         uses:
