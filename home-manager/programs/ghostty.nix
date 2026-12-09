@@ -4,7 +4,7 @@
     # Ghostty and cmux read these shared terminal settings.
     xdg.configFile."ghostty/config".text = ''
       background = #282c34
-      background-opacity = 0.7
+      background-opacity = 0.9
       font-family = JetBrains Mono
       font-size = 13
       foreground = #ffffff
