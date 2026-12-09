@@ -30,6 +30,7 @@ let
           )
         }"
     '';
+    meta.mainProgram = "claude-statusline";
   };
 
   herdrHooks = {
