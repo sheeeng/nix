@@ -16,6 +16,23 @@ sudo --validate && sudo nix run github:lnl7/nix-darwin -- switch --flake ~/githu
 sudo --validate && sudo nixos-rebuild switch --print-build-logs --show-trace --verbose --cores 0 --max-jobs 8 --flake ~/github/sheeeng/nix 2>&1 | nix run nixpkgs#nix-output-monitor
 ```
 
+### Plymouth
+
+Build the local theme package:
+
+```shell
+nix build .#plymouth-theme
+```
+
+On the target Linux host, install the configuration for the next boot:
+
+```shell
+sudo nixos-rebuild boot --flake .
+```
+
+Reboot to check the loading strip and disk password prompt.
+Keep the previous generation available until these checks pass.
+
 ### Miscellenous
 
 ```shell

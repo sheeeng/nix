@@ -432,7 +432,10 @@
           formatter = treefmtEval.config.build.wrapper;
 
           # for `nix run .#aerospace-trial -- start`, a trial of the optional modules/aerospace module
-          packages = pkgs.lib.optionalAttrs (system == "aarch64-darwin") {
+          packages = {
+            plymouth-theme = pkgs.callPackage ./pkgs/plymouth-theme { };
+          }
+          // pkgs.lib.optionalAttrs (system == "aarch64-darwin") {
             aerospace-trial = import ./modules/aerospace/trial.nix {
               inherit (pkgs) lib;
               inherit pkgs;

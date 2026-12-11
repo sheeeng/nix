@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="16" viewBox="0 0 512 16">
+  <defs>
+    <linearGradient id="strip">
+      <stop stop-color="#4277b4"/>
+      <stop offset="0.5" stop-color="#b9c7cc"/>
+      <stop offset="1" stop-color="#4277b4"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#strip)" d="M0 0h512v16H0z"/>
+</svg>
