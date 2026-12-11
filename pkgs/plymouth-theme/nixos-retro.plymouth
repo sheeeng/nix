@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=NixOS Retro
+Description=Adaptive NixOS boot screen with a Windows 98 style loading strip
+ModuleName=script
+
+[script]
+ImageDir=@THEME_DIRECTORY@
+ScriptFile=@THEME_DIRECTORY@/nixos-retro.script
