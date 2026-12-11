@@ -38,7 +38,6 @@
         ssh-to-age # https://search.nixos.org/packages?channel=unstable&type=packages&show=ssh-to-age
         age-plugin-fido2-hmac # https://search.nixos.org/packages?channel=unstable&type=packages&show=age-plugin-fido2-hmac
         age-plugin-yubikey # https://search.nixos.org/packages?channel=unstable&type=packages&show=age-plugin-yubikey
-        age-plugin-tpm # https://search.nixos.org/packages?channel=unstable&type=packages&show=age-plugin-tpm
         age-plugin-ledger # https://search.nixos.org/packages?channel=unstable&type=packages&show=age-plugin-ledger
 
         gitFull # https://search.nixos.org/packages?channel=unstable&type=packages&show=gitFull
