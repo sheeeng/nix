@@ -1,0 +1,151 @@
+Window.SetBackgroundTopColor(0.65, 0.79, 0.89);
+Window.SetBackgroundBottomColor(0.65, 0.79, 0.89);
+
+screen.x = Window.GetX();
+screen.y = Window.GetY();
+screen.width = Window.GetWidth();
+screen.height = Window.GetHeight();
+
+# Plymouth centers all displays on one canvas. Keep controls visible on each.
+visible.width = screen.width;
+visible.height = screen.height;
+for (display_index = 0; Window.GetWidth(display_index); display_index++)
+{
+  visible.width = Math.Min(visible.width, Window.GetWidth(display_index));
+  visible.height = Math.Min(visible.height, Window.GetHeight(display_index));
+}
+visible.bottom = screen.y + (screen.height + visible.height) / 2;
+
+# Stretch only the background. Keep the emblem and title in proportion.
+background = Sprite(Image("background.png").Scale(screen.width, screen.height));
+background.SetPosition(screen.x, screen.y, 0);
+foreground.image = Image("foreground.png");
+foreground.scale = Math.Min(visible.width / foreground.image.GetWidth(),
+                            visible.height / foreground.image.GetHeight());
+foreground.width = Math.Max(1, Math.Int(foreground.image.GetWidth() * foreground.scale));
+foreground.height = Math.Max(1, Math.Int(foreground.image.GetHeight() * foreground.scale));
+foreground.sprite = Sprite(foreground.image.Scale(foreground.width, foreground.height));
+foreground.sprite.SetPosition(screen.x + (screen.width - foreground.width) / 2,
+                              screen.y + (screen.height - foreground.height) / 2, 1);
+
+strip.height = Math.Max(4, Math.Int(visible.height * 0.02));
+strip.image = Image("strip.png").Scale(screen.width, strip.height);
+strip.first = Sprite(strip.image);
+strip.second = Sprite(strip.image);
+strip.first.SetPosition(screen.x, visible.bottom - strip.height, 2);
+strip.second.SetPosition(screen.x - screen.width, visible.bottom - strip.height, 2);
+strip.phase = 0;
+
+dialog.scale = Math.Min(1.5, Math.Min(visible.width * 0.9 / 640, visible.height * 0.8 / 220));
+dialog.width = Math.Max(1, Math.Int(640 * dialog.scale));
+dialog.height = Math.Max(1, Math.Int(220 * dialog.scale));
+dialog.x = screen.x + (screen.width - dialog.width) / 2;
+dialog.y = screen.y + (screen.height - dialog.height) / 2;
+dialog.sprite = Sprite(Image("dialog.png").Scale(dialog.width, dialog.height));
+dialog.sprite.SetPosition(dialog.x, dialog.y, 10);
+dialog.sprite.SetOpacity(0);
+dialog.title = Sprite();
+dialog.title.SetPosition(dialog.x + 15 * dialog.scale, dialog.y + 10 * dialog.scale, 11);
+dialog.prompt = Sprite();
+dialog.prompt.SetPosition(dialog.x + 24 * dialog.scale, dialog.y + 55 * dialog.scale, 11);
+dialog.entry = Sprite();
+dialog.entry.SetPosition(dialog.x + 30 * dialog.scale, dialog.y + 133 * dialog.scale, 11);
+dialog.active = 0;
+
+password.image = Image("dot.png").Scale(Math.Max(2, Math.Int(12 * dialog.scale)),
+                                         Math.Max(2, Math.Int(12 * dialog.scale)));
+password.capacity = Math.Max(1, Math.Int(570 / 20));
+
+fun hide_dots()
+{
+  for (index = 0; index < password.capacity; index++)
+    if (password.dots[index])
+      password.dots[index].SetOpacity(0);
+}
+
+fun fit_text(text, red, green, blue, width, height)
+{
+  image = Image.Text(text, red, green, blue);
+  scale = Math.Min(1, Math.Min(width / Math.Max(1, image.GetWidth()),
+                               height / Math.Max(1, image.GetHeight())));
+  return image.Scale(Math.Max(1, Math.Int(image.GetWidth() * scale)),
+                     Math.Max(1, Math.Int(image.GetHeight() * scale)));
+}
+
+fun show_dialog(title, prompt, mode)
+{
+  hide_dots();
+  dialog.title.SetImage(fit_text(title, 1, 1, 1, dialog.width * 0.9, 23 * dialog.scale));
+  dialog.prompt.SetImage(fit_text(prompt, 0, 0, 0, dialog.width * 0.92, 45 * dialog.scale));
+  dialog.sprite.SetOpacity(1);
+  dialog.title.SetOpacity(1);
+  dialog.prompt.SetOpacity(1);
+  dialog.entry.SetOpacity(0);
+  strip.first.SetOpacity(0);
+  strip.second.SetOpacity(0);
+  global.dialog.active = mode;
+}
+
+fun display_normal()
+{
+  hide_dots();
+  dialog.sprite.SetOpacity(0);
+  dialog.title.SetOpacity(0);
+  dialog.prompt.SetOpacity(0);
+  dialog.entry.SetOpacity(0);
+  strip.first.SetOpacity(1);
+  strip.second.SetOpacity(1);
+  global.dialog.active = 0;
+}
+
+fun display_password(prompt, bullets)
+{
+  show_dialog("NixOS: Unlock Disk", prompt, 2);
+  count = Math.Min(bullets, password.capacity);
+  for (index = 0; index < count; index++)
+  {
+    if (!password.dots[index])
+      password.dots[index] = Sprite(password.image);
+    password.dots[index].SetPosition(dialog.x + (32 + index * 20) * dialog.scale,
+                                      dialog.y + 140 * dialog.scale, 12);
+    password.dots[index].SetOpacity(1);
+  }
+}
+
+fun display_question(prompt, entry)
+{
+  show_dialog("NixOS", prompt, 2);
+  dialog.entry.SetImage(fit_text(entry, 0, 0, 0, dialog.width * 0.9, 30 * dialog.scale));
+  dialog.entry.SetOpacity(1);
+}
+
+fun display_message(message)
+{
+  if (dialog.active < 2)
+    show_dialog("NixOS", message, 1);
+}
+
+fun hide_message(message)
+{
+  if (dialog.active == 1)
+    display_normal();
+}
+
+fun refresh()
+{
+  if (!dialog.active)
+  {
+    strip.phase += screen.width / 240;
+    if (strip.phase >= screen.width)
+      strip.phase -= screen.width;
+    strip.first.SetX(screen.x + strip.phase);
+    strip.second.SetX(screen.x + strip.phase - screen.width);
+  }
+}
+
+Plymouth.SetDisplayNormalFunction(display_normal);
+Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetDisplayQuestionFunction(display_question);
+Plymouth.SetDisplayMessageFunction(display_message);
+Plymouth.SetHideMessageFunction(hide_message);
+Plymouth.SetRefreshFunction(refresh);
