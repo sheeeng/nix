@@ -93,6 +93,14 @@
       ) old.dependencies;
     });
 
+    # libinput 1.32 adds LIBINPUT_CONFIG_SCROLL_CIRCULAR, which sway 1.12 does
+    # not handle in a switch. Do not fail the build on that warning. Remove
+    # after sway handles the new enumeration value.
+    # Upstream fix: https://github.com/swaywm/sway/pull/9286
+    sway-unwrapped = prev.sway-unwrapped.overrideAttrs (old: {
+      mesonFlags = (old.mesonFlags or [ ]) ++ [ "-Dwerror=false" ];
+    });
+
     # Embedded Beads otherwise uses an address that GitHub rejects under email
     # privacy protection when Dolt history is synchronized through Git.
     beads = prev.beads.overrideAttrs (old: {
