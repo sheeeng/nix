@@ -287,6 +287,15 @@
       doCheck = false;
     });
 
+    # gnuplot 6.0.6 declares an info output but installs no Info files on
+    # Darwin, so Nix rejects the build. Create the empty output directory.
+    # @upstream-issue https://github.com/NixOS/nixpkgs/issues/TBD
+    gnuplot = prev.gnuplot.overrideAttrs (old: {
+      postInstall = (old.postInstall or "") + ''
+        mkdir --parents "$info"
+      '';
+    });
+
     # Disable flaky performance test in jsonpath-python that fails in the Nix sandbox.
     # The test_cache_hit_rate test compares timing which is unreliable in sandboxed builds.
     python313Packages = prev.python313Packages.overrideScope (
