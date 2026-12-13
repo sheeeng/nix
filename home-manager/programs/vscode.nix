@@ -161,8 +161,6 @@ in
             formulahendry.auto-close-tag # https://search.nixos.org/packages?channel=unstable&type=packages&query=vscode-extensions.formulahendry.auto-close-tag
             foxundermoon.shell-format # https://search.nixos.org/packages?channel=unstable&type=packages&query=vscode-extensions.foxundermoon.shell-format
             github.codespaces # https://search.nixos.org/packages?channel=unstable&type=packages&query=vscode-extensions.github.codespaces
-            github.copilot # https://search.nixos.org/packages?channel=unstable&type=packages&query=vscode-extensions.github.copilot
-            github.copilot-chat # https://search.nixos.org/packages?channel=unstable&type=packages&query=vscode-extensions.github.copilot-chat
             github.github-vscode-theme # https://search.nixos.org/packages?channel=unstable&type=packages&query=vscode-extensions.github.github-vscode-theme
             github.vscode-github-actions # https://search.nixos.org/packages?channel=unstable&type=packages&query=vscode-extensions.github.vscode-github-actions
             github.vscode-pull-request-github # https://search.nixos.org/packages?channel=unstable&type=packages&query=vscode-extensions.github.vscode-pull-request-github
