@@ -32,8 +32,8 @@ in
               attrs:
               pkgs.fetchPnpmDeps (
                 attrs
-                // lib.optionalAttrs (attrs.hash or null == "sha256-Y3jmi5nLLgGOGqcm9rgvyGbmcFJQk1Ro3+IsymICoiQ=") {
-                  hash = "sha256-W5V/4xsKZKolR2MQL5GN9GBa7844IPNmKVTTcLaZnvI=";
+                // lib.optionalAttrs (attrs.hash or null == "sha256-K63XPuJtosZQnSNKGCAtfpnRwbKa1+toxZEPMRoExDM=") {
+                  hash = "sha256-JjhpuDOffY/o5e2OHZ+xDc+7iraatFwXgu2VTdT/rFw=";
                 }
               );
           }
