@@ -408,6 +408,7 @@ in
         lock = lockCommand; # Handle loginctl lock-session.
       }; # https://nix-community.github.io/home-manager/options.xhtml#opt-services.swayidle.events
       systemdTargets = [ "sway-session.target" ]; # https://nix-community.github.io/home-manager/options.xhtml#opt-services.swayidle.systemdTargets
+      # Default timeouts. hosts/linux/default.nix replaces them for all Linux hosts.
       timeouts = [
         {
           command = "${lib.getExe pkgs.brightnessctl} --save set 10%"; # Dim the screen after four minutes.

@@ -19,6 +19,53 @@
       programs.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
       services.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
     }
+    # Every Linux host shares this idle policy on purpose. Dim the screen and show a screensaver after two minutes, lock after
+    # five minutes, and keep the display on. Hosts stay on and never suspend. This replaces the default
+    # timeouts of the Sway module.
+    (
+      { config, pkgs, ... }:
+      let
+        # GTK accepts only a dotted application ID, so Ghostty ignores a class without a period.
+        screensaverClass = "local.screensaver";
+        screensaverStart = pkgs.writeShellApplication {
+          name = "screensaver-start";
+          runtimeInputs = with pkgs; [
+            brightnessctl
+            cmatrix
+            ghostty
+          ];
+          text = ''
+            brightnessctl --save set 10%
+            # Swayidle waits for each timeout command to exit, so run Ghostty in the background.
+            ghostty --class=${screensaverClass} --fullscreen=true -e cmatrix -s > /dev/null 2>&1 &
+          '';
+        };
+        screensaverStop = pkgs.writeShellApplication {
+          name = "screensaver-stop";
+          runtimeInputs = with pkgs; [
+            brightnessctl
+            procps
+          ];
+          text = ''
+            pkill --full -- '--class=${screensaverClass}' || true
+            brightnessctl --restore
+          '';
+        };
+      in
+      {
+        services.swayidle.timeouts = lib.mkForce [
+          {
+            command = lib.getExe screensaverStart;
+            resumeCommand = lib.getExe screensaverStop;
+            timeout = 120;
+          }
+          {
+            command = config.services.swayidle.events.lock;
+            timeout = 300;
+          }
+        ]; # https://nix-community.github.io/home-manager/options.xhtml#opt-services.swayidle.timeouts
+      }
+    )
   ];
 
   # Plymouth shows the disk passphrase dialog on encrypted hosts. Quiet boot
