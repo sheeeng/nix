@@ -29,7 +29,13 @@
       "quiet"
       "rd.systemd.show_status=false"
     ]; # https://search.nixos.org/options?channel=unstable&show=boot.kernelParams
-    plymouth.enable = true; # https://search.nixos.org/options?channel=unstable&show=boot.plymouth.enable
+    plymouth = {
+      enable = true; # https://search.nixos.org/options?channel=unstable&show=boot.plymouth.enable
+      theme = "nixos-retro"; # https://search.nixos.org/options?channel=unstable&show=boot.plymouth.theme
+      themePackages = [
+        (pkgs.callPackage ../../pkgs/plymouth-theme { })
+      ]; # https://search.nixos.org/options?channel=unstable&show=boot.plymouth.themePackages
+    };
   };
 
   # Hermes Agent runs as a hardened NixOS system service. The shared module
