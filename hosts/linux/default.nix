@@ -19,6 +19,43 @@
       programs.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
       services.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
     }
+    # Show a screensaver after two minutes, lock after five minutes, and keep the display on.
+    (
+      { config, pkgs, ... }:
+      let
+        screensaverStart = pkgs.writeShellApplication {
+          name = "screensaver-start";
+          runtimeInputs = with pkgs; [
+            cmatrix
+            ghostty
+          ];
+          text = ''
+            # Swayidle waits for each timeout command to exit, so run Ghostty in the background.
+            ghostty --class=screensaver --fullscreen=true -e cmatrix -s > /dev/null 2>&1 &
+          '';
+        };
+        screensaverStop = pkgs.writeShellApplication {
+          name = "screensaver-stop";
+          runtimeInputs = [ pkgs.procps ];
+          text = ''
+            pkill --full -- '--class=screensaver' || true
+          '';
+        };
+      in
+      {
+        services.swayidle.timeouts = lib.mkForce [
+          {
+            command = lib.getExe screensaverStart;
+            resumeCommand = lib.getExe screensaverStop;
+            timeout = 120;
+          }
+          {
+            command = config.services.swayidle.events.lock;
+            timeout = 300;
+          }
+        ]; # https://nix-community.github.io/home-manager/options.xhtml#opt-services.swayidle.timeouts
+      }
+    )
   ];
 
   # Plymouth shows the disk passphrase dialog on encrypted hosts. Quiet boot

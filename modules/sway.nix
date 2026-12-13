@@ -159,24 +159,6 @@ let
       exec firefox --new-window
     '';
   };
-  screensaverStart = pkgs.writeShellApplication {
-    name = "screensaver-start";
-    runtimeInputs = with pkgs; [
-      cmatrix
-      ghostty
-    ];
-    text = ''
-      # Swayidle waits for each timeout command to exit, so run Ghostty in the background.
-      ghostty --class=screensaver --fullscreen=true -e cmatrix -s > /dev/null 2>&1 &
-    '';
-  };
-  screensaverStop = pkgs.writeShellApplication {
-    name = "screensaver-stop";
-    runtimeInputs = [ pkgs.procps ];
-    text = ''
-      pkill --full -- '--class=screensaver' || true
-    '';
-  };
   lockScript = pkgs.writeShellScript "swaylock-random" ''
     screens=(${
       lib.concatMapStringsSep " " (screen: "${screen.image or "-"}:${screen.color}") lockScreens
@@ -428,13 +410,18 @@ in
       systemdTargets = [ "sway-session.target" ]; # https://nix-community.github.io/home-manager/options.xhtml#opt-services.swayidle.systemdTargets
       timeouts = [
         {
-          command = lib.getExe screensaverStart; # Show the screensaver after two minutes.
-          resumeCommand = lib.getExe screensaverStop;
-          timeout = 120;
+          command = "${lib.getExe pkgs.brightnessctl} --save set 10%"; # Dim the screen after four minutes.
+          resumeCommand = "${lib.getExe pkgs.brightnessctl} --restore";
+          timeout = 240;
         }
         {
-          command = lockCommand; # Lock after five minutes. The display stays on.
+          command = lockCommand;
           timeout = 300;
+        }
+        {
+          command = "${lib.getExe' pkgs.sway "swaymsg"} 'output * power off'"; # Turn the display off after ten minutes.
+          resumeCommand = "${lib.getExe' pkgs.sway "swaymsg"} 'output * power on'";
+          timeout = 600;
         }
       ];
     }; # https://nix-community.github.io/home-manager/options.xhtml#opt-services.swayidle.timeouts
