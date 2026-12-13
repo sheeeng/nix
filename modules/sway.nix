@@ -501,6 +501,7 @@ in
             "exec ${lib.getExe' pkgs.swaynotificationcenter "swaync-client"} --toggle-panel --skip-wait"; # Show the notification center.
           "Mod4+Shift+d" = "exec ${lib.getExe demoLauncher}"; # Open the demo apps in workspaces 8 and 9.
           "Mod4+Shift+f" = "exec ${lib.getExe pkgs.thunar}"; # The file manager. Finder on macOS.
+          "Mod4+Ctrl+l" = "exec ${lockCommand}"; # Lock the screen. Mod4+l stays focus right and Mod4+Shift+l stays move right.
           "Mod4+Shift+v" = "exec ${lib.getExe clipboardPicker}"; # Mod4+v stays the Sway default, a vertical split.
           "Mod4+Tab" = "workspace back_and_forth"; # The same as alt-tab in AeroSpace on macOS.
           XF86AudioLowerVolume = "exec ${lib.getExe' pkgs.wireplumber "wpctl"} set-volume @DEFAULT_AUDIO_SINK@ 5%-";
