@@ -19,7 +19,9 @@
       programs.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
       services.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
     }
-    # Show a screensaver after two minutes, lock after five minutes, and keep the display on.
+    # Every Linux host shares this idle policy on purpose. Show a screensaver after two minutes, lock after
+    # five minutes, and keep the display on. Hosts stay on and never suspend. This replaces the default
+    # timeouts of the Sway module.
     (
       { config, pkgs, ... }:
       let
