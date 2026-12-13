@@ -275,6 +275,7 @@ in
   # nix-darwin now manages build users unconditionally when `nix.enable` is on.
   # nix.configureBuildUsers = true;
 
+  security.pam.services.sudo_local.reattach = true; # https://nix-darwin.github.io/nix-darwin/manual/index.html#opt-security.pam.services.sudo_local.reattach
   security.pam.services.sudo_local.touchIdAuth = true; # https://nix-darwin.github.io/nix-darwin/manual/index.html#opt-security.pam.services.sudo_local.touchIdAuth
   # Cisco Umbrella intercepts TLS on this host.
   security.pki.certificateFiles = [
