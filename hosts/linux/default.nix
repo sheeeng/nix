@@ -25,6 +25,8 @@
     (
       { config, pkgs, ... }:
       let
+        # GTK accepts only a dotted application ID, so Ghostty ignores a class without a period.
+        screensaverClass = "local.screensaver";
         screensaverStart = pkgs.writeShellApplication {
           name = "screensaver-start";
           runtimeInputs = with pkgs; [
@@ -35,7 +37,7 @@
           text = ''
             brightnessctl --save set 10%
             # Swayidle waits for each timeout command to exit, so run Ghostty in the background.
-            ghostty --class=screensaver --fullscreen=true -e cmatrix -s > /dev/null 2>&1 &
+            ghostty --class=${screensaverClass} --fullscreen=true -e cmatrix -s > /dev/null 2>&1 &
           '';
         };
         screensaverStop = pkgs.writeShellApplication {
@@ -45,7 +47,7 @@
             procps
           ];
           text = ''
-            pkill --full -- '--class=screensaver' || true
+            pkill --full -- '--class=${screensaverClass}' || true
             brightnessctl --restore
           '';
         };
