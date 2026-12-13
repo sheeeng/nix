@@ -19,7 +19,7 @@
       programs.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
       services.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
     }
-    # Every Linux host shares this idle policy on purpose. Show a screensaver after two minutes, lock after
+    # Every Linux host shares this idle policy on purpose. Dim the screen and show a screensaver after two minutes, lock after
     # five minutes, and keep the display on. Hosts stay on and never suspend. This replaces the default
     # timeouts of the Sway module.
     (
@@ -28,19 +28,25 @@
         screensaverStart = pkgs.writeShellApplication {
           name = "screensaver-start";
           runtimeInputs = with pkgs; [
+            brightnessctl
             cmatrix
             ghostty
           ];
           text = ''
+            brightnessctl --save set 10%
             # Swayidle waits for each timeout command to exit, so run Ghostty in the background.
             ghostty --class=screensaver --fullscreen=true -e cmatrix -s > /dev/null 2>&1 &
           '';
         };
         screensaverStop = pkgs.writeShellApplication {
           name = "screensaver-stop";
-          runtimeInputs = [ pkgs.procps ];
+          runtimeInputs = with pkgs; [
+            brightnessctl
+            procps
+          ];
           text = ''
             pkill --full -- '--class=screensaver' || true
+            brightnessctl --restore
           '';
         };
       in
