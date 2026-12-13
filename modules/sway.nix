@@ -166,7 +166,8 @@ let
       ghostty
     ];
     text = ''
-      exec ghostty --class=screensaver --fullscreen=true -e cmatrix -s
+      # Swayidle waits for each timeout command to exit, so run Ghostty in the background.
+      ghostty --class=screensaver --fullscreen=true -e cmatrix -s > /dev/null 2>&1 &
     '';
   };
   screensaverStop = pkgs.writeShellApplication {
