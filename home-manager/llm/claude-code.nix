@@ -33,7 +33,7 @@ let
     meta.mainProgram = "claude-statusline";
   };
 
-  herdrHooks = {
+  herdrHooks = pkgs.lib.optionalAttrs config.programs.herdr.enable {
     SessionStart = [
       {
         hooks = [

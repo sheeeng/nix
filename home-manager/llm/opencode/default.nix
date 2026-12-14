@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -25,14 +26,18 @@ let
   );
 in
 {
-  xdg.configFile = lib.mkIf (pkgs.stdenv.system != "x86_64-darwin") {
-    "opencode/herdr-opencode/tui.js".source = "${pkgs.herdr}/share/herdr/integrations/opencode/tui.js";
-    "opencode/herdr-tui-session.js".source =
-      "${pkgs.herdr}/share/herdr/integrations/opencode/herdr-tui-session.js";
-    "opencode/plugins/herdr-agent-state.js".source =
-      "${pkgs.herdr}/share/herdr/integrations/opencode/herdr-agent-state.js";
-    "opencode/plugins/superpowers.js".source = opencodeSuperpowersPlugin;
-  };
+  xdg.configFile = lib.mkIf (pkgs.stdenv.system != "x86_64-darwin") (
+    {
+      "opencode/plugins/superpowers.js".source = opencodeSuperpowersPlugin;
+    }
+    // lib.optionalAttrs config.programs.herdr.enable {
+      "opencode/herdr-opencode/tui.js".source = "${pkgs.herdr}/share/herdr/integrations/opencode/tui.js";
+      "opencode/herdr-tui-session.js".source =
+        "${pkgs.herdr}/share/herdr/integrations/opencode/herdr-tui-session.js";
+      "opencode/plugins/herdr-agent-state.js".source =
+        "${pkgs.herdr}/share/herdr/integrations/opencode/herdr-agent-state.js";
+    }
+  );
 
   programs.opencode = {
     enable = pkgs.stdenv.system != "x86_64-darwin"; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.opencode.enable # Disabled on x86_64-darwin.
@@ -40,7 +45,7 @@ in
     package = pkgs.opencode; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.opencode.package
     agents = commonLlmSettings.agents // oacOpenCodeAgents; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.opencode.agents # https://opencode.ai/docs/agents/#markdown
     cli = {
-      plugins = [
+      plugins = lib.optionals config.programs.herdr.enable [
         "./herdr-opencode"
         "./herdr-tui-session.js"
       ];
