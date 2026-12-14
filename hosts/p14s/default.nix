@@ -41,6 +41,7 @@ in
 
     ./hardware-configuration.nix
     ../linux
+    ../../modules/noctalia.nix
     ../../modules/sway.nix
     inputs.home-manager.nixosModules.home-manager
     inputs.agenix.nixosModules.age
