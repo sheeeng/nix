@@ -337,6 +337,8 @@ in
         inputs.nix-index-database.homeModules.nix-index
         inputs.nixvim.homeModules.nixvim
       ];
+      programs.herdr.enable = lib.mkForce false; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.herdr.enable
+      services.hermes-agent.enable = lib.mkForce false; # https://github.com/NousResearch/hermes-agent
     };
   }; # https://nix-community.github.io/home-manager/nixos-options.xhtml#nixos-opt-home-manager.users
   home-manager.verbose = false; # https://nix-community.github.io/home-manager/nixos-options.xhtml#nixos-opt-home-manager.verbose
