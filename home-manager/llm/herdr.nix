@@ -5,10 +5,11 @@
   ...
 }:
 let
-  hermesEnabled = pkgs.stdenv.hostPlatform.isDarwin && pkgs.stdenv.hostPlatform.isAarch64;
+  herdrEnabled = config.programs.herdr.enable;
+  hermesEnabled = herdrEnabled && config.services.hermes-agent.enable;
 in
 {
-  home.activation.herdrIntegrationInstall =
+  home.activation.herdrIntegrationInstall = lib.mkIf herdrEnabled (
     lib.hm.dag.entryAfter
       [
         "linkGeneration"
@@ -18,7 +19,8 @@ in
         for integration in codex omp pi; do
           run ${lib.getExe pkgs.herdr} integration install "$integration" 2>/dev/null || true
         done
-      ''; # https://nix-community.github.io/home-manager/options.xhtml#opt-home.activation
+      ''
+  ); # https://nix-community.github.io/home-manager/options.xhtml#opt-home.activation
   # claude is excluded: the SessionStart hook is declared in claude-code.nix via programs.claude-code.settings.hooks.
 
   home.activation.herdrHermesIntegrationInstall = lib.mkIf hermesEnabled (

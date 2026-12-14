@@ -236,7 +236,6 @@ in
       # (Exec=chatgpt) starts the desktop app on Linux.
       (pkgs.lib.lowPrio chatgpt-cli) # https://search.nixos.org/packages?channel=unstable&type=packages&show=chatgpt-cli
       codex # https://search.nixos.org/packages?channel=unstable&type=packages&show=codex
-      herdr # https://search.nixos.org/packages?channel=unstable&type=packages&show=herdr
       pi-coding-agent # https://search.nixos.org/packages?channel=unstable&type=packages&show=pi-coding-agent
     ]
     ++
