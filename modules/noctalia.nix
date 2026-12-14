@@ -6,6 +6,10 @@
   programs.noctalia = {
     enable = true; # https://search.nixos.org/options?channel=unstable&show=programs.noctalia.enable
     recommendedServices.enable = true; # NetworkManager, Bluetooth, UPower, and a power profile service. https://search.nixos.org/options?channel=unstable&show=programs.noctalia.recommendedServices.enable
+    systemd = {
+      enable = true; # https://search.nixos.org/options?channel=unstable&show=programs.noctalia.systemd.enable
+      target = "umbriel-session.target"; # Start the shell only in the Umbriel session, not in GNOME or Sway. https://search.nixos.org/options?channel=unstable&show=programs.noctalia.systemd.target
+    }; # https://search.nixos.org/options?channel=unstable&show=programs.noctalia.systemd
   }; # https://search.nixos.org/options?channel=unstable&show=programs.noctalia
 
   programs.umbriel.enable = true; # https://search.nixos.org/options?channel=unstable&show=programs.umbriel.enable
