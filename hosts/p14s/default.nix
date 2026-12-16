@@ -398,7 +398,6 @@ in
         clock-show-weekday = true;
         color-scheme = "default";
         cursor-size = 24;
-        cursor-theme = "Adwaita";
         document-font-name = "Adwaita Sans 12";
         font-name = "Adwaita Sans 11";
         gtk-theme = "Adwaita";
