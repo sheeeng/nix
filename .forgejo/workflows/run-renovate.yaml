@@ -1,0 +1,51 @@
+name: Run Renovate
+
+on:
+  schedule:
+    - cron: "1 2 * * *" # At 02:01 UTC every day.
+  workflow_dispatch:
+
+concurrency:
+  group: "${{ github.workflow }}"
+  cancel-in-progress: false
+
+jobs:
+  run-renovate:
+    name: Run Renovate
+    runs-on: nixos
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure Secrets Access
+        env:
+          DEPLOY_KEY: ${{ secrets.NIX_SECRETS_DEPLOY_KEY }}
+        run: |-
+          umask 077
+          printf '%s\n' "${DEPLOY_KEY}" > "${RUNNER_TEMP}/nix_secrets"
+          ssh-keyscan -t ed25519 codeberg.org > "${RUNNER_TEMP}/known_hosts"
+          fingerprint="$(ssh-keygen -lf "${RUNNER_TEMP}/known_hosts" | cut --delimiter=' ' --fields=2)"
+          if [[ "${fingerprint}" != "SHA256:mIlxA9k46MmM6qdJOdMnAQpzGxF4WIVVL+fj+wZbw0g" ]]; then
+            echo "Unexpected Codeberg host key ${fingerprint}." >&2
+            exit 1
+          fi
+          printf 'GIT_SSH_COMMAND=ssh -i %s -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=%s\n' \
+            "${RUNNER_TEMP}/nix_secrets" "${RUNNER_TEMP}/known_hosts" >> "${GITHUB_ENV}"
+      - name: Run Renovate
+        env:
+          GITHUB_COM_TOKEN: ${{ secrets.RENOVATE_GITHUB_TOKEN }}
+          LOG_LEVEL: info
+          RENOVATE_ENDPOINT: https://codeberg.org/api/v1/
+          RENOVATE_PLATFORM: forgejo
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+        run: |-
+          RENOVATE_CUSTOM_ENV_VARIABLES="$(nix run nixpkgs#jq -- --null-input --compact-output \
+            --arg command "${GIT_SSH_COMMAND}" '{GIT_SSH_COMMAND: $command}')"
+          export RENOVATE_CUSTOM_ENV_VARIABLES
+          nix run nixpkgs#renovate
+      - name: Remove Secrets Access
+        if: always()
+        run: rm --force "${RUNNER_TEMP}/nix_secrets" "${RUNNER_TEMP}/known_hosts"
