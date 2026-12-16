@@ -21,24 +21,20 @@ let
 in
 {
   # https://github.com/uesyn/dotfiles/blob/a28964187ab74b880f2e8ae561359451e9a05e29/home-manager/git/default.nix#L14
-  home.packages =
-    with pkgs;
-    [
-      # keep-sorted start
-      forgejo-cli # https://search.nixos.org/packages?channel=unstable&type=packages&show=forgejo-cli
-      ghq # https://search.nixos.org/packages?channel=unstable&type=packages&show=ghq
-      git-credential-oauth-wrapper # https://search.nixos.org/packages?channel=unstable&type=packages&show=git-credential-oauth
-      git-filter-repo # https://search.nixos.org/packages?channel=unstable&type=packages&show=git-filter-repo
-      git-lfs # https://search.nixos.org/packages?channel=unstable&type=packages&show=git-lfs
-      gitleaks # https://search.nixos.org/packages?channel=unstable&type=packages&show=gitleaks
-      glab # https://search.nixos.org/packages?channel=unstable&type=packages&show=glab
-      hut # https://search.nixos.org/packages?channel=unstable&type=packages&show=hut
-      tea # https://search.nixos.org/packages?channel=unstable&type=packages&show=tea
-      # keep-sorted end
-    ]
-    ++ (pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-      pre-commit # https://search.nixos.org/packages?channel=unstable&type=packages&show=pre-commit
-    ]);
+  home.packages = with pkgs; [
+    # keep-sorted start
+    forgejo-cli # https://search.nixos.org/packages?channel=unstable&type=packages&show=forgejo-cli
+    ghq # https://search.nixos.org/packages?channel=unstable&type=packages&show=ghq
+    git-credential-oauth-wrapper # https://search.nixos.org/packages?channel=unstable&type=packages&show=git-credential-oauth
+    git-filter-repo # https://search.nixos.org/packages?channel=unstable&type=packages&show=git-filter-repo
+    git-lfs # https://search.nixos.org/packages?channel=unstable&type=packages&show=git-lfs
+    gitleaks # https://search.nixos.org/packages?channel=unstable&type=packages&show=gitleaks
+    glab # https://search.nixos.org/packages?channel=unstable&type=packages&show=glab
+    hut # https://search.nixos.org/packages?channel=unstable&type=packages&show=hut
+    pre-commit # https://search.nixos.org/packages?channel=unstable&type=packages&show=pre-commit
+    tea # https://search.nixos.org/packages?channel=unstable&type=packages&show=tea
+    # keep-sorted end
+  ];
 
   # https://github.com/uesyn/dotfiles/blob/a28964187ab74b880f2e8ae561359451e9a05e29/home-manager/git/default.nix#L19
   home.sessionVariables = {
