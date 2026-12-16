@@ -82,8 +82,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z ${token} || -z ${repository} || -z ${branch} ||
-  -z ${base_ref} || -z ${message} || ${#files[@]} -eq 0 ]]; then
+if [[ -z ${token} || -z ${repository} || -z ${branch}
+  || -z ${base_ref} || -z ${message} || ${#files[@]} -eq 0 ]]; then
   usage
 fi
 
