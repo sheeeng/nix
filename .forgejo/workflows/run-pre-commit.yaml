@@ -1,0 +1,54 @@
+name: Run Pre-Commit
+
+on:
+  push:
+    branches:
+      - "main"
+      - "unstable"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  run-pre-commit:
+    name: Run Pre-Commit
+    runs-on: nixos
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure Secrets Access
+        env:
+          DEPLOY_KEY: ${{ secrets.NIX_SECRETS_DEPLOY_KEY }}
+        run: |-
+          umask 077
+          printf '%s\n' "${DEPLOY_KEY}" > "${RUNNER_TEMP}/nix_secrets"
+          ssh-keyscan -t ed25519 codeberg.org > "${RUNNER_TEMP}/known_hosts"
+          fingerprint="$(ssh-keygen -lf "${RUNNER_TEMP}/known_hosts" | cut --delimiter=' ' --fields=2)"
+          if [[ "${fingerprint}" != "SHA256:mIlxA9k46MmM6qdJOdMnAQpzGxF4WIVVL+fj+wZbw0g" ]]; then
+            echo "Unexpected Codeberg host key ${fingerprint}." >&2
+            exit 1
+          fi
+          printf 'GIT_SSH_COMMAND=ssh -i %s -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=%s\n' \
+            "${RUNNER_TEMP}/nix_secrets" "${RUNNER_TEMP}/known_hosts" >> "${GITHUB_ENV}"
+      - name: Run Pre-Commit
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |-
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            nix develop .#minimal-shell --command \
+              pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
+          else
+            nix develop .#minimal-shell --command \
+              pre-commit run --all-files
+          fi
+      - name: Remove Secrets Access
+        if: always()
+        run: rm --force "${RUNNER_TEMP}/nix_secrets" "${RUNNER_TEMP}/known_hosts"
