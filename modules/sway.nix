@@ -179,7 +179,7 @@ let
         nativeBuildInputs = with pkgs; [
           imagemagick
           xcur2png
-          xorg.xcursorgen
+          xcursorgen
         ];
       }
       ''
@@ -201,6 +201,17 @@ let
           xcursorgen --prefix "work/$name" "work/$name"/*.conf "$theme/cursors/$name"
         done
       '';
+  # Hosts that disable suspension in systemd.sleep.settings do not offer Suspend.
+  suspendAllowed = config.systemd.sleep.settings.Sleep.AllowSuspend or true;
+  actions = [
+    "Lock"
+    "Logout"
+  ]
+  ++ lib.optional suspendAllowed "Suspend"
+  ++ [
+    "Reboot"
+    "Shutdown"
+  ];
   powerMenu = pkgs.writeShellApplication {
     name = "sway-power-menu";
     runtimeInputs = with pkgs; [
@@ -209,7 +220,7 @@ let
       systemd
     ];
     text = ''
-      choice="$(printf '%s\n' Lock Logout Suspend Reboot Shutdown | rofi -dmenu -p Power)" || exit 0
+      choice="$(printf '%s\n' ${lib.escapeShellArgs actions} | rofi -dmenu -p Power)" || exit 0
       case "$choice" in
         Lock) exec ${lockCommand} ;;
         Logout) exec swaymsg exit ;;
@@ -427,6 +438,8 @@ in
         text-wrong-color = "ee99a0";
       }; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.swaylock.settings
     };
+
+    gtk.enable = true; # Home Manager skips the GTK cursor theme without it. https://nix-community.github.io/home-manager/options.xhtml#opt-gtk.enable
 
     home.pointerCursor = {
       enable = true; # https://nix-community.github.io/home-manager/options.xhtml#opt-home.pointerCursor.enable
