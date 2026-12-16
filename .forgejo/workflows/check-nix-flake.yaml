@@ -3,6 +3,7 @@ name: Check Nix Flake
 on:
   push:
     branches:
+      - "main"
       - "unstable"
   pull_request:
   workflow_dispatch:

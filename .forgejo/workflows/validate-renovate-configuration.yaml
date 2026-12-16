@@ -1,10 +1,16 @@
 name: Validate Renovate Configuration
 
 on:
-  pull_request:
-    paths:
+  push:
+    branches:
+      - "main"
+      - "unstable"
+    paths: &paths
       - .forgejo/workflows/run-renovate.yaml
+      - .forgejo/workflows/validate-renovate-configuration.yaml
       - renovate.json
+  pull_request:
+    paths: *paths
   workflow_dispatch:
 
 concurrency:
