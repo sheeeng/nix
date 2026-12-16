@@ -19,28 +19,18 @@
     }
   ];
 
-  determinateNix.nixosVmBasedLinuxBuilder = {
-    enable = true;
-    package =
-      if pkgs.stdenv.hostPlatform.isAarch64 then
-        pkgs.darwin.linux-builder-vz
-      else
-        pkgs.darwin.linux-builder;
-    supportedFeatures =
-      if pkgs.stdenv.hostPlatform.isAarch64 then
-        [
-          "benchmark"
-          "big-parallel"
-        ]
-      else
-        [
-          "benchmark"
-          "big-parallel"
-          "kvm"
-        ];
-    systems = [
-      (if pkgs.stdenv.hostPlatform.isAarch64 then "aarch64-linux" else "x86_64-linux")
-    ];
+  determinateNix = {
+    determinateNixd.builder.state = lib.mkIf pkgs.stdenv.hostPlatform.isAarch64 "enabled"; # https://docs.determinate.systems/determinate-nix/native-linux-builder/
+    nixosVmBasedLinuxBuilder = lib.mkIf (!pkgs.stdenv.hostPlatform.isAarch64) {
+      enable = true;
+      package = pkgs.darwin.linux-builder;
+      supportedFeatures = [
+        "benchmark"
+        "big-parallel"
+        "kvm"
+      ];
+      systems = [ "x86_64-linux" ];
+    };
   };
 
   environment.systemPackages =
