@@ -172,6 +172,64 @@ let
     exec ${lib.getExe pkgs.swaylock} --color "$color" --daemonize --image "$image" --scaling fill
   '';
   lockCommand = toString lockScript;
+  # Adwaita has a dark outline and a light fill. The gradient maps dark pixels to red and light pixels to lime.
+  cursorTheme =
+    pkgs.runCommand "adwaita-red-lime-cursors"
+      {
+        nativeBuildInputs = with pkgs; [
+          imagemagick
+          xcur2png
+          xcursorgen
+        ];
+      }
+      ''
+        theme="$out/share/icons/RedLime"
+        source="${pkgs.adwaita-icon-theme}/share/icons/Adwaita/cursors"
+        mkdir --parents "$theme/cursors" work
+        printf '[Icon Theme]\nName=RedLime\nInherits=Adwaita\n' > "$theme/index.theme"
+        for cursor in "$source"/*; do
+          name="$(basename "$cursor")"
+          if [ -L "$cursor" ]; then
+            ln --symbolic "$(readlink "$cursor")" "$theme/cursors/$name"
+            continue
+          fi
+          mkdir "work/$name"
+          xcur2png --quiet --directory "work/$name" --conf "work/$name/$name.conf" "$cursor"
+          for image in "work/$name"/*.png; do
+            magick "$image" -channel RGB -colorspace Gray \( xc:'#ff0000' xc:'#32cd32' +append \) -clut +channel "$image"
+          done
+          xcursorgen --prefix "work/$name" "work/$name"/*.conf "$theme/cursors/$name"
+        done
+      '';
+  # Hosts that disable suspension in systemd.sleep.settings do not offer Suspend.
+  suspendAllowed = config.systemd.sleep.settings.Sleep.AllowSuspend or true;
+  actions = [
+    "Lock"
+    "Logout"
+  ]
+  ++ lib.optional suspendAllowed "Suspend"
+  ++ [
+    "Reboot"
+    "Shutdown"
+  ];
+  powerMenu = pkgs.writeShellApplication {
+    name = "sway-power-menu";
+    runtimeInputs = with pkgs; [
+      rofi
+      sway
+      systemd
+    ];
+    text = ''
+      choice="$(printf '%s\n' ${lib.escapeShellArgs actions} | rofi -dmenu -p Power)" || exit 0
+      case "$choice" in
+        Lock) exec ${lockCommand} ;;
+        Logout) exec swaymsg exit ;;
+        Suspend) exec systemctl suspend ;;
+        Reboot) exec systemctl reboot ;;
+        Shutdown) exec systemctl poweroff ;;
+      esac
+    '';
+  };
 in
 {
   environment.systemPackages = with pkgs; [
@@ -204,6 +262,9 @@ in
       enable = true; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.waybar.enable
       settings.mainBar = {
         # keep-sorted start block=yes
+        "custom/power".format = "⏻";
+        "custom/power".on-click = lib.getExe powerMenu;
+        "custom/power".tooltip = false;
         "sway/window".max-length = 40;
         battery.format = "{capacity}% 🔋";
         battery.format-charging = "Charging {capacity}% ⚡️";
@@ -235,6 +296,7 @@ in
           "memory"
           "battery"
           "tray"
+          "custom/power"
         ];
         network.format-disconnected = "Offline ⚠️";
         network.format-ethernet = "{ipaddr} 🔌";
@@ -247,6 +309,7 @@ in
           "🔊"
         ];
         pulseaudio.format-muted = "Muted 🔇";
+        pulseaudio.on-click = "${lib.getExe' pkgs.wireplumber "wpctl"} set-mute @DEFAULT_AUDIO_SINK@ toggle";
         # keep-sorted end
       }; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.waybar.settings
       # Catppuccin Macchiato palette. Each module is a pill. The bar itself is transparent.
@@ -267,6 +330,7 @@ in
         #battery,
         #clock,
         #cpu,
+        #custom-power,
         #memory,
         #mode,
         #network,
@@ -314,6 +378,10 @@ in
 
         #cpu {
           color: ${macchiato.blue};
+        }
+
+        #custom-power {
+          color: ${macchiato.red};
         }
 
         #memory {
@@ -369,6 +437,17 @@ in
         text-ver-color = "8aadf4";
         text-wrong-color = "ee99a0";
       }; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.swaylock.settings
+    };
+
+    gtk.enable = true; # Home Manager skips the GTK cursor theme without it. https://nix-community.github.io/home-manager/options.xhtml#opt-gtk.enable
+
+    home.pointerCursor = {
+      enable = true; # https://nix-community.github.io/home-manager/options.xhtml#opt-home.pointerCursor.enable
+      gtk.enable = true; # https://nix-community.github.io/home-manager/options.xhtml#opt-home.pointerCursor.gtk.enable
+      name = "RedLime"; # https://nix-community.github.io/home-manager/options.xhtml#opt-home.pointerCursor.name
+      package = cursorTheme; # https://nix-community.github.io/home-manager/options.xhtml#opt-home.pointerCursor.package
+      size = 24; # https://nix-community.github.io/home-manager/options.xhtml#opt-home.pointerCursor.size
+      sway.enable = true; # https://nix-community.github.io/home-manager/options.xhtml#opt-home.pointerCursor.sway.enable
     };
 
     programs.rofi.enable = true; # https://nix-community.github.io/home-manager/options.xhtml#opt-programs.rofi.enable
@@ -501,6 +580,7 @@ in
           "Mod4+Shift+n" =
             "exec ${lib.getExe' pkgs.swaynotificationcenter "swaync-client"} --toggle-panel --skip-wait"; # Show the notification center.
           "Mod4+Shift+d" = "exec ${lib.getExe demoLauncher}"; # Open the demo apps in workspaces 8 and 9.
+          "Mod4+Shift+e" = "exec ${lib.getExe powerMenu}"; # Log out, suspend, reboot, or shut down. Replaces the default exit prompt.
           "Mod4+Shift+f" = "exec ${lib.getExe pkgs.thunar}"; # The file manager. Finder on macOS.
           "Mod4+Ctrl+l" = "exec ${lockCommand}"; # Lock the screen. Mod4+l stays focus right and Mod4+Shift+l stays move right.
           "Mod4+Shift+v" = "exec ${lib.getExe clipboardPicker}"; # Mod4+v stays the Sway default, a vertical split.
