@@ -1,4 +1,8 @@
-{ ... }:
+{
+  config,
+  pkgs,
+  ...
+}:
 # NixOS only. Import this module in a host to add the Umbriel compositor with the Noctalia shell as a
 # session choice in the display manager. The module keeps the Noctalia and Umbriel defaults and does not
 # change the default session. A host sets services.displayManager.defaultSession itself.
@@ -13,4 +17,16 @@
   }; # https://search.nixos.org/options?channel=unstable&show=programs.noctalia
 
   programs.umbriel.enable = true; # https://search.nixos.org/options?channel=unstable&show=programs.umbriel.enable
+
+  systemd.user.services.noctalia.environment.LC_TIME = "en_US.UTF-8"; # The system time locale is Norwegian, which prints the weekday in Norwegian. https://search.nixos.org/options?channel=unstable&show=systemd.user.services
+
+  # Noctalia reads every TOML file in ~/.config/noctalia. The Settings window writes to
+  # ~/.local/state/noctalia/settings.toml, which overrides these declarative values.
+  home-manager.users."${config.system.primaryUser}".xdg.configFile."noctalia/config.toml".source =
+    (pkgs.formats.toml { }).generate "noctalia-config.toml"
+      {
+        wallpaper.default.path = "${pkgs.nixos-artwork.wallpapers.nineish-catppuccin-macchiato.gnomeFilePath
+        }"; # The Sway wallpaper from modules/sway.nix.
+        widget.clock.format = "{:%a %Y-%m-%d %H:%M:%S}"; # The Sway Waybar clock format. https://docs.noctalia.dev/noctalia/v5.0.1/bar/widgets/clock/
+      }; # https://nix-community.github.io/home-manager/options.xhtml#opt-xdg.configFile
 }
