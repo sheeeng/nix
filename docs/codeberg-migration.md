@@ -1,14 +1,21 @@
 # Codeberg Migration
 
-This document describes how to move the `nix` and `nix-secrets` repositories
-from GitHub to Codeberg. The `.forgejo/workflows` directory contains the
+This document describes how to move the `nix`, `nix-secrets`, and
+`nix-secrets-example` repositories from GitHub to Codeberg. The `.forgejo/workflows` directory contains the
 Forgejo Actions workflows.
 
 ## Prerequisites
 
-- Create the `sheeeng/nix` and `sheeeng/nix-secrets` repositories on Codeberg.
+- Create the `sheeeng/nix`, `sheeeng/nix-secrets`, and
+  `sheeeng/nix-secrets-example` repositories on Codeberg.
 - Make `nix-secrets` private.
+- Match the GitHub visibility of `nix-secrets-example`.
 - Prepare a Linux host that runs Nix with flakes enabled.
+
+## Enable Actions
+
+Codeberg disables Actions on new repositories. Open the `nix` repository
+settings. Go to Units, then Overview, and enable Actions.
 
 ## Register the Runner
 
@@ -16,10 +23,17 @@ Forgejo Actions workflows.
 2. Create a registration token.
 3. Install `forgejo-runner` from nixpkgs on the host.
 4. Register the runner with the `nixos:host` label.
-5. Run `forgejo-runner` as a service on the host.
+5. Add Node.js, Bash, Git, and OpenSSH to the `PATH` of the runner
+   service. The `actions/checkout` action needs Node.js, and the shell
+   steps need Bash and OpenSSH.
+6. Run `forgejo-runner` as a service on the host.
 
 The `nixos:host` label runs jobs on the host directly. Docker is not necessary.
 Keep the SOPS age key out of the runner. Workflows do not need it.
+
+The runner user has one home directory for all jobs. Use a disposable,
+isolated runner for pull requests from untrusted contributors. Workflows
+write the deploy key to `RUNNER_TEMP` and remove it when the job ends.
 
 ## Add Secrets
 
@@ -32,6 +46,7 @@ Add these secrets in the repository settings.
 | `RENOVATE_TOKEN` | Codeberg access token that Renovate uses. |
 
 Add the matching public key as a read only deploy key on `nix-secrets`.
+If `nix-secrets-example` is private, add the key there as well.
 
 ## Move the Repositories
 

@@ -24,11 +24,10 @@ jobs:
           DEPLOY_KEY: ${{ secrets.NIX_SECRETS_DEPLOY_KEY }}
         run: |-
           umask 077
-          mkdir --parents "${HOME}/.ssh"
-          printf '%s\n' "${DEPLOY_KEY}" > "${HOME}/.ssh/nix_secrets"
-          ssh-keyscan codeberg.org >> "${HOME}/.ssh/known_hosts"
-          printf 'Host codeberg.org\n  IdentityFile %s\n  IdentitiesOnly yes\n' \
-            "${HOME}/.ssh/nix_secrets" >> "${HOME}/.ssh/config"
+          printf '%s\n' "${DEPLOY_KEY}" > "${RUNNER_TEMP}/nix_secrets"
+          ssh-keyscan codeberg.org > "${RUNNER_TEMP}/known_hosts"
+          printf 'GIT_SSH_COMMAND=ssh -i %s -o IdentitiesOnly=yes -o UserKnownHostsFile=%s\n' \
+            "${RUNNER_TEMP}/nix_secrets" "${RUNNER_TEMP}/known_hosts" >> "${GITHUB_ENV}"
       - name: Run Renovate
         env:
           GITHUB_COM_TOKEN: ${{ secrets.RENOVATE_GITHUB_TOKEN }}
@@ -38,3 +37,6 @@ jobs:
           RENOVATE_REPOSITORIES: ${{ github.repository }}
           RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
         run: nix run nixpkgs#renovate
+      - name: Remove Secrets Access
+        if: always()
+        run: rm --force "${RUNNER_TEMP}/nix_secrets" "${RUNNER_TEMP}/known_hosts"
