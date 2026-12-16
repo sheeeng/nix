@@ -21,7 +21,7 @@
     }
     # Every Linux host shares this idle policy on purpose. Dim the screen and show a screensaver after two minutes, lock after
     # five minutes, and keep the display on. Hosts stay on and never suspend. This replaces the default
-    # timeouts of the Sway module.
+    # timeouts of the Sway module and sets the same behaviors for Noctalia.
     (
       { config, pkgs, ... }:
       let
@@ -64,6 +64,22 @@
             timeout = 300;
           }
         ]; # https://nix-community.github.io/home-manager/options.xhtml#opt-services.swayidle.timeouts
+
+        # The same policy for the Noctalia shell in the Umbriel session. https://docs.noctalia.dev/noctalia/v5.2.0/services/idle/
+        xdg.configFile."noctalia/idle.toml".source = (pkgs.formats.toml { }).generate "noctalia-idle.toml" {
+          idle.behavior = {
+            lock = {
+              action = "lock";
+              timeout = 300;
+            };
+            screensaver = {
+              action = "command";
+              command = lib.getExe screensaverStart;
+              resume_command = lib.getExe screensaverStop;
+              timeout = 120;
+            };
+          };
+        }; # https://nix-community.github.io/home-manager/options.xhtml#opt-xdg.configFile
       }
     )
   ];
