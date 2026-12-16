@@ -48,6 +48,10 @@ Add these secrets in the repository settings.
 Add the matching public key as a read only deploy key on `nix-secrets`.
 If `nix-secrets-example` is private, add the key there as well.
 
+Workflows pin the Codeberg ED25519 host key to the fingerprint in the
+[Codeberg SSH Fingerprint Document][codeberg-ssh-fingerprint]. Update the
+workflows if Codeberg rotates its host key.
+
 ## Move the Repositories
 
 1. Push each repository to its new Codeberg remote. Push to an empty
@@ -80,5 +84,6 @@ If `nix-secrets-example` is private, add the key there as well.
 - [Renovate Forgejo Platform][renovate-forgejo]
 
 [codeberg-actions]: https://docs.codeberg.org/ci/actions/
+[codeberg-ssh-fingerprint]: https://docs.codeberg.org/security/ssh-fingerprint/
 [forgejo-actions]: https://forgejo.org/docs/latest/user/actions/
 [renovate-forgejo]: https://docs.renovatebot.com/modules/platform/forgejo/

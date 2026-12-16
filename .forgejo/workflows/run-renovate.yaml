@@ -25,8 +25,13 @@ jobs:
         run: |-
           umask 077
           printf '%s\n' "${DEPLOY_KEY}" > "${RUNNER_TEMP}/nix_secrets"
-          ssh-keyscan codeberg.org > "${RUNNER_TEMP}/known_hosts"
-          printf 'GIT_SSH_COMMAND=ssh -i %s -o IdentitiesOnly=yes -o UserKnownHostsFile=%s\n' \
+          ssh-keyscan -t ed25519 codeberg.org > "${RUNNER_TEMP}/known_hosts"
+          fingerprint="$(ssh-keygen -lf "${RUNNER_TEMP}/known_hosts" | cut --delimiter=' ' --fields=2)"
+          if [[ "${fingerprint}" != "SHA256:mIlxA9k46MmM6qdJOdMnAQpzGxF4WIVVL+fj+wZbw0g" ]]; then
+            echo "Unexpected Codeberg host key ${fingerprint}." >&2
+            exit 1
+          fi
+          printf 'GIT_SSH_COMMAND=ssh -i %s -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=%s\n' \
             "${RUNNER_TEMP}/nix_secrets" "${RUNNER_TEMP}/known_hosts" >> "${GITHUB_ENV}"
       - name: Run Renovate
         env:
