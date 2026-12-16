@@ -347,6 +347,11 @@
       eyedropper # TODO: Missing "aarch64-apple-darwin" platform. # https://search.nixos.org/packages?channel=unstable&type=packages&show=eyedropper
       # keep-sorted end
 
+      # Media And Imaging
+      # keep-sorted start block=no newline_separated=no sticky_comments=no
+      vlc # TODO: Missing "aarch64-apple-darwin" platform. # https://search.nixos.org/packages?channel=unstable&type=packages&show=vlc
+      # keep-sorted end
+
       # Network
       # keep-sorted start block=no newline_separated=no sticky_comments=no
       # kanidm # TODO: Missing "aarch64-apple-darwin" platform. # https://search.nixos.org/packages?channel=unstable&type=packages&show=kanidm
