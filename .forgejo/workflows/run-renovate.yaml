@@ -1,0 +1,40 @@
+name: Run Renovate
+
+on:
+  schedule:
+    - cron: "1 2 * * *" # At 02:01 UTC every day.
+  workflow_dispatch:
+
+concurrency:
+  group: "${{ github.workflow }}"
+  cancel-in-progress: false
+
+jobs:
+  run-renovate:
+    name: Run Renovate
+    runs-on: nixos
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure Secrets Access
+        env:
+          DEPLOY_KEY: ${{ secrets.NIX_SECRETS_DEPLOY_KEY }}
+        run: |-
+          umask 077
+          mkdir --parents "${HOME}/.ssh"
+          printf '%s\n' "${DEPLOY_KEY}" > "${HOME}/.ssh/nix_secrets"
+          ssh-keyscan codeberg.org >> "${HOME}/.ssh/known_hosts"
+          printf 'Host codeberg.org\n  IdentityFile %s\n  IdentitiesOnly yes\n' \
+            "${HOME}/.ssh/nix_secrets" >> "${HOME}/.ssh/config"
+      - name: Run Renovate
+        env:
+          GITHUB_COM_TOKEN: ${{ secrets.RENOVATE_GITHUB_TOKEN }}
+          LOG_LEVEL: info
+          RENOVATE_ENDPOINT: https://codeberg.org/api/v1/
+          RENOVATE_PLATFORM: forgejo
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+        run: nix run nixpkgs#renovate

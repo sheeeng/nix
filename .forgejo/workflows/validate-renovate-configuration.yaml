@@ -1,0 +1,25 @@
+name: Validate Renovate Configuration
+
+on:
+  pull_request:
+    paths:
+      - .forgejo/workflows/run-renovate.yaml
+      - renovate.json
+  workflow_dispatch:
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: nixos
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate Renovate Configuration
+        run: nix shell nixpkgs#renovate --command renovate-config-validator --strict

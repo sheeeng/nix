@@ -1,0 +1,46 @@
+name: Run Pre-Commit
+
+on:
+  push:
+    branches:
+      - "unstable"
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  run-pre-commit:
+    name: Run Pre-Commit
+    runs-on: nixos
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure Secrets Access
+        env:
+          DEPLOY_KEY: ${{ secrets.NIX_SECRETS_DEPLOY_KEY }}
+        run: |-
+          umask 077
+          mkdir --parents "${HOME}/.ssh"
+          printf '%s\n' "${DEPLOY_KEY}" > "${HOME}/.ssh/nix_secrets"
+          ssh-keyscan codeberg.org >> "${HOME}/.ssh/known_hosts"
+          printf 'Host codeberg.org\n  IdentityFile %s\n  IdentitiesOnly yes\n' \
+            "${HOME}/.ssh/nix_secrets" >> "${HOME}/.ssh/config"
+      - name: Run Pre-Commit
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |-
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            nix develop .#minimal-shell --command \
+              pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
+          else
+            nix develop .#minimal-shell --command \
+              pre-commit run --all-files
+          fi
