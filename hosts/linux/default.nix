@@ -96,7 +96,7 @@
       enable = true; # https://search.nixos.org/options?channel=unstable&show=boot.plymouth.enable
       theme = "nixos-retro"; # https://search.nixos.org/options?channel=unstable&show=boot.plymouth.theme
       themePackages = [
-        (pkgs.callPackage ../../pkgs/plymouth-theme { })
+        (pkgs.callPackage ../../pkgs/plymouth-theme { assets = inputs.nix-assets; })
       ]; # https://search.nixos.org/options?channel=unstable&show=boot.plymouth.themePackages
     };
   };
