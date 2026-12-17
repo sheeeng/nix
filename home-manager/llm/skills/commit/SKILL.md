@@ -31,7 +31,8 @@ Do not add an `Assisted-by:` trailer by default.
 **Required only in repositories of the `NixOS` GitHub organization:** When
 any LLM-based AI tooling assists a contribution, you must disclose this in
 every commit that the tooling touches. Check the remote URL for
-`github.com/NixOS/`, or for a fork of a repository in that organization.
+`github.com/NixOS/` or `github.com:NixOS/`, ignoring case, and check
+whether the repository is a fork of a repository in that organization.
 
 In those repositories, add an `Assisted-by:` Git commit trailer that names
 the tool and the primary model identifier. Do not use `Co-authored-by:` for
