@@ -285,6 +285,11 @@
 
     nix-systems.url = "github:nix-systems/default"; # https://github.com/nix-systems/nix-systems
 
+    nix-assets = {
+      url = "github:sheeeng/nix-assets/main";
+      flake = false;
+    };
+
     nix-secrets = {
       url = "github:sheeeng/nix-secrets/main";
 
@@ -433,7 +438,7 @@
 
           # for `nix run .#aerospace-trial -- start`, a trial of the optional modules/aerospace module
           packages = {
-            plymouth-theme = pkgs.callPackage ./pkgs/plymouth-theme { };
+            plymouth-theme = pkgs.callPackage ./pkgs/plymouth-theme { assets = inputs.nix-assets; };
           }
           // pkgs.lib.optionalAttrs (system == "aarch64-darwin") {
             aerospace-trial = import ./modules/aerospace/trial.nix {
