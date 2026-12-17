@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -72,19 +73,19 @@ let
   lockScreens = [
     {
       color = "246f24";
-      image = ./sway/lock-screen-green-cht-10.png;
+      image = "${inputs.nix-assets}/sway/lock-screen-green-cht-10.png";
     }
     {
       color = "246f24";
-      image = ./sway/lock-screen-green-cht-11.png;
+      image = "${inputs.nix-assets}/sway/lock-screen-green-cht-11.png";
     }
     {
       color = "246f24";
-      image = ./sway/lock-screen-green.png;
+      image = "${inputs.nix-assets}/sway/lock-screen-green.png";
     }
     {
       color = "1a74a8";
-      image = ./sway/lock-screen-stable.jpeg;
+      image = "${inputs.nix-assets}/sway/lock-screen-stable.jpeg";
     }
     { color = "24273a"; }
   ];
