@@ -26,12 +26,16 @@ license: Apache-2.0 OR MIT
 
 ## LLM Usage Disclosure
 
-**Required:** When any LLM-based AI tooling assists a contribution, you
-must disclose this in every commit that the tooling touches.
+Do not add an `Assisted-by:` trailer by default.
 
-Add an `Assisted-by:` Git commit trailer that names the tool and the
-primary model identifier. Do not use `Co-authored-by:` for LLM
-attribution; it does not satisfy this policy.
+**Required only in repositories of the `NixOS` GitHub organization:** When
+any LLM-based AI tooling assists a contribution, you must disclose this in
+every commit that the tooling touches. Check the remote URL for
+`github.com/NixOS/`, or for a fork of a repository in that organization.
+
+In those repositories, add an `Assisted-by:` Git commit trailer that names
+the tool and the primary model identifier. Do not use `Co-authored-by:` for
+LLM attribution; it does not satisfy this policy.
 
 Examples:
 
