@@ -193,6 +193,10 @@ Use the `commit` skill before creating a commit. Use Conventional Commits:
 - Wrap body lines at 72 characters.
 - Verify the title length before committing:
   `echo --no-newline "title" | wc --chars`.
+- Do not add an `Assisted-by` trailer to commit messages. This rule overrides
+  the `commit` skill.
+- Add the `Assisted-by` trailer in repositories of the `NixOS` GitHub
+  organization, because their contribution policies require disclosure.
 
 ## Task Tracking and Delivery
 
