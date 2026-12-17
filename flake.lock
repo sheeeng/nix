@@ -767,6 +767,23 @@
         "url": "https://flakehub.com/f/DeterminateSystems/nix-src/%2A"
       }
     },
+    "nix-assets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797509677,
+        "narHash": "sha256-8XhFqNbD8eqQDj/snBmEp2oPdwFmVdWXj1vahWW49gU=",
+        "owner": "sheeeng",
+        "repo": "nix-assets",
+        "rev": "afa9aeeebdfa283ca4bcb2f563aa5a87fa431b52",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sheeeng",
+        "ref": "main",
+        "repo": "nix-assets",
+        "type": "github"
+      }
+    },
     "nix-darwin": {
       "inputs": {
         "nixpkgs": [
@@ -1227,6 +1244,7 @@
         "matt-pocock-skills": "matt-pocock-skills",
         "microvm": "microvm",
         "morlana": "morlana",
+        "nix-assets": "nix-assets",
         "nix-darwin": "nix-darwin",
         "nix-index-database": "nix-index-database",
         "nix-secrets": "nix-secrets",
