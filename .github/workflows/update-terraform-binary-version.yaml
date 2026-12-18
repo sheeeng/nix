@@ -19,11 +19,9 @@ jobs:
       deployment: false
     runs-on: ubuntu-latest
     permissions:
-      # This workflow does not need cross-repo Nix authentication (no private
-      # nix-secrets access). The App token is used only for git push because
-      # a GitHub App can be added to the branch protection bypass list;
-      # github.token cannot.
-      contents: read
+      # Required so create-signed-commit.sh can push the branch with
+      # github.token. GitHub then attributes the commit to github-actions[bot].
+      contents: write
       # Required so github-actions[bot] creates and updates pull requests.
       # Use github.token here so GitHub attributes the pull request to
       # github-actions[bot]. Pull requests created with github.token do not
@@ -41,20 +39,8 @@ jobs:
           persist-credentials: false
           ref: ${{ github.ref_name }}
 
-      - name: Create Push Token
-        uses: actions/create-github-app-token@v3.4.0
-        id: create-push-token
-        with:
-          client-id: ${{ vars.APP_CLIENT_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          # No owner or repositories: scopes the token to this repository only.
-          # A GitHub App can be added to the branch protection bypass list;
-          # github.token cannot.
-          permission-contents: write
-
       - name: Mask Tokens
         run: |-
-          echo "::add-mask::${{ steps.create-push-token.outputs.token }}"
           echo "::add-mask::${{ github.token }}"
 
       - name: Setup Nix
@@ -84,10 +70,9 @@ jobs:
       - name: Update Terraform Binary Version
         id: update-terraform-binary-version
         env:
-          # Push token scoped to this repository only (contents: write).
           # Used by create-signed-commit.sh to create and reset the branch
           # and to commit files via the GitHub GraphQL API.
-          GIT_PUSH_TOKEN: ${{ steps.create-push-token.outputs.token }}
+          GIT_PUSH_TOKEN: ${{ github.token }}
           GITHUB_RELEASES_TOKEN: ${{ github.token }}
         run: |-
           set -o errexit
@@ -194,10 +179,10 @@ jobs:
           echo "Upsert ${{ steps.create-or-update-pull-request.outputs.pull-request-number }} pull request."
           echo "Upsert [#${{ steps.create-or-update-pull-request.outputs.pull-request-number }}](https://github.com/${{ github.repository }}/pull/${{ steps.create-or-update-pull-request.outputs.pull-request-number }}) pull request." >> "${GITHUB_STEP_SUMMARY}"
 
-      # App pushes trigger checks for existing pull requests. Dispatch only
-      # after creation because github.token suppresses the opened event.
+      # Pushes and pull requests from github.token do not trigger workflow
+      # runs, so dispatch the checks after every update.
       - name: Dispatch Validation Checks
-        if: steps.update-terraform-binary-version.outputs.updated == 'true' && steps.create-or-update-pull-request.outputs.created == 'true'
+        if: steps.update-terraform-binary-version.outputs.updated == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.update-terraform-binary-version.outputs.branch }}
@@ -212,7 +197,7 @@ jobs:
 
       # Attach the check run to the generated pull request head commit.
       - name: Dispatch Dependency Review
-        if: steps.update-terraform-binary-version.outputs.updated == 'true' && steps.create-or-update-pull-request.outputs.created == 'true'
+        if: steps.update-terraform-binary-version.outputs.updated == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.update-terraform-binary-version.outputs.branch }}
