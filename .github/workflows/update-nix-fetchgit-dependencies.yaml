@@ -19,9 +19,9 @@ jobs:
       deployment: false
     runs-on: ubuntu-latest
     permissions:
-      # Required so actions/checkout can read the repository.
-      # The GitHub App token performs the push.
-      contents: read
+      # Required so create-signed-commit.sh can push the branch with
+      # github.token. GitHub then attributes the commit to github-actions[bot].
+      contents: write
       # Required so github-actions[bot] creates and updates pull requests.
       # Use github.token here so GitHub attributes the pull request to
       # github-actions[bot]. Pull requests created with github.token do not
@@ -54,21 +54,9 @@ jobs:
           # is not needed and would be an overgrant.
           permission-contents: read
 
-      - name: Create Push Token
-        uses: actions/create-github-app-token@v3.4.0
-        id: create-push-token
-        with:
-          client-id: ${{ vars.APP_CLIENT_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-          # No owner or repositories: scopes the token to this repository only.
-          # A GitHub App can be added to the branch protection bypass list;
-          # github.token cannot.
-          permission-contents: write
-
       - name: Mask Tokens
         run: |-
           echo "::add-mask::${{ steps.create-nix-auth-token.outputs.token }}"
-          echo "::add-mask::${{ steps.create-push-token.outputs.token }}"
           echo "::add-mask::${{ github.token }}"
 
       - name: Setup Nix
@@ -93,10 +81,9 @@ jobs:
       - name: Update and Push Fetchgit Dependencies
         id: update-fetchgit
         env:
-          # Push token scoped to this repository only (contents: write).
           # Used by create-signed-commit.sh to create and reset the branch
           # and to commit files via the GitHub GraphQL API.
-          APP_TOKEN: ${{ steps.create-push-token.outputs.token }}
+          PUSH_TOKEN: ${{ github.token }}
         run: |-
           set -o errexit
           set -o nounset
@@ -120,7 +107,7 @@ jobs:
 
           branch="chore/update-nix-fetchgit"
           bash scripts/create-signed-commit.sh \
-            --token "${APP_TOKEN}" \
+            --token "${PUSH_TOKEN}" \
             --repository "${{ github.repository }}" \
             --branch "${branch}" \
             --base-ref "${GITHUB_REF_NAME}" \
@@ -176,10 +163,10 @@ jobs:
           echo "Upsert ${{ steps.upsert-pull-request.outputs.pull-request-number }} pull request."
           echo "Upsert [#${{ steps.upsert-pull-request.outputs.pull-request-number }}](https://github.com/${{ github.repository }}/pull/${{ steps.upsert-pull-request.outputs.pull-request-number }}) pull request." >> "${GITHUB_STEP_SUMMARY}"
 
-      # App pushes trigger checks for existing pull requests. Dispatch only
-      # after creation because github.token suppresses the opened event.
+      # Pushes and pull requests from github.token do not trigger workflow
+      # runs, so dispatch the checks after every update.
       - name: Dispatch Validation Checks
-        if: steps.update-fetchgit.outputs.has-changes == 'true' && steps.upsert-pull-request.outputs.created == 'true'
+        if: steps.update-fetchgit.outputs.has-changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.update-fetchgit.outputs.branch }}
@@ -194,7 +181,7 @@ jobs:
 
       # Attach the check run to the generated pull request head commit.
       - name: Dispatch Dependency Review
-        if: steps.update-fetchgit.outputs.has-changes == 'true' && steps.upsert-pull-request.outputs.created == 'true'
+        if: steps.update-fetchgit.outputs.has-changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ steps.update-fetchgit.outputs.branch }}
