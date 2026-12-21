@@ -40,7 +40,6 @@ workflows:
         - 'determinatesystems/determinate-nix-action@v3.25.0'
     '.github/workflows/update-terraform-binary-version.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.4.0'
         - 'determinatesystems/determinate-nix-action@v3.25.0'
         - 'determinatesystems/flake-checker-action@v14'
     '.github/workflows/validate-renovate-configuration.yaml':
