@@ -5,29 +5,29 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/check-nix-evaluation.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/create-github-app-token@v3.5.0'
         - 'determinatesystems/determinate-nix-action@v3.25.0'
     '.github/workflows/check-nix-flake.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/create-github-app-token@v3.5.0'
         - 'determinatesystems/determinate-nix-action@v3.25.0'
         - 'determinatesystems/flake-checker-action@v14'
     '.github/workflows/format-with-treefmt.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/create-github-app-token@v3.5.0'
         - 'determinatesystems/determinate-nix-action@v3.25.0'
     '.github/workflows/review-dependency.yaml':
         - 'actions/checkout@v7.0.1'
         - 'actions/dependency-review-action@v5.0.1'
     '.github/workflows/run-pre-commit-via-determinate.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/create-github-app-token@v3.5.0'
         - 'determinatesystems/determinate-nix-action@v3.25.0'
         - 'determinatesystems/magic-nix-cache-action@v15'
     '.github/workflows/run-pre-commit-via-nix.yaml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/create-github-app-token@v3.5.0'
         - 'nix-community/cache-nix-action@v7.0.2'
         - 'nixbuild/nix-quick-install-action@v36'
     '.github/workflows/show-nix-information.yaml':
@@ -36,7 +36,7 @@ workflows:
         - 'determinatesystems/magic-nix-cache-action@v15'
     '.github/workflows/update-nix-fetchgit-dependencies.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/create-github-app-token@v3.5.0'
         - 'determinatesystems/determinate-nix-action@v3.25.0'
     '.github/workflows/update-terraform-binary-version.yaml':
         - 'actions/checkout@v7.0.1'
@@ -56,9 +56,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/create-github-app-token@v3.4.0':
-        ref: 'v3.4.0'
-        commit: 'sha1-f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
+    'actions/create-github-app-token@v3.5.0':
+        ref: 'v3.5.0'
+        commit: 'sha1-acaece7d8da19e4b5d04e168913c70a76932682e'
         owner_id: 44036562
         repo_id: 642580244
     'actions/dependency-review-action@v5.0.1':

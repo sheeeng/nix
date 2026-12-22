@@ -42,7 +42,7 @@ jobs:
 
     steps:
       - name: Create GitHub App Token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         id: create-github-app-token
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
