@@ -43,6 +43,10 @@ specification. Use a purpose prefix such as `feat/`, `fix/`, `hotfix/`,
 a similar LLM prefix. If a session starts on a `claude/` branch, rename it before
 the first commit.
 
+Create a new Git worktree from the default branch before you change any
+file. Keep the main worktree on the default branch and do not edit it
+directly.
+
 ## Commits and Pull Requests
 
 In commit messages and pull request descriptions, reference issues only as
