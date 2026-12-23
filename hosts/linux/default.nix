@@ -121,7 +121,7 @@
         }
       );
     };
-    settings.model.default = "deepseek/deepseek-chat";
+    settings.model.default = "deepseek/deepseek-v4-flash";
   };
 
   services.mullvad-vpn.enable = true;

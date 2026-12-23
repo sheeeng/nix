@@ -10,7 +10,7 @@ let
     basePath = ./.;
     mattPocockSkillsSource = inputs.matt-pocock-skills;
   };
-  claudeCodeModel = "claude-sonnet-5-5"; # https://models.dev/models/anthropic/claude-sonnet-5-5/
+  claudeCodeModel = "claude-sonnet-5-6"; # https://models.dev/models/anthropic/claude-sonnet-5-6/
   claudeStatusline = pkgs.stdenv.mkDerivation {
     name = "claude-statusline";
     src = ./statusline.sh;
@@ -98,7 +98,7 @@ let
   openCodeOnlySkills = [ "implement" ];
 
   oacClaudeCodeSrc = commonLlmSettings.openAgentsControlSrc + "/plugins/claude-code";
-  oacOpusModel = "claude-opus-5-5"; # https://models.dev/models/anthropic/claude-opus-5-5/
+  oacOpusModel = "claude-opus-5-6"; # https://models.dev/models/anthropic/claude-opus-5-6/
   patchOacAgentModels =
     path:
     pkgs.runCommand (baseNameOf (toString path)) { } ''
