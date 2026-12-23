@@ -39,6 +39,6 @@ in
           }
         );
     };
-    settings.model.default = "deepseek/deepseek-chat"; # https://github.com/NousResearch/hermes-agent
+    settings.model.default = "deepseek/deepseek-v4-flash"; # https://github.com/NousResearch/hermes-agent
   };
 }
