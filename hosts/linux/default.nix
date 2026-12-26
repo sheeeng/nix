@@ -20,7 +20,7 @@
       services.rex.enable = true; # https://www.superlogical.com/rex/docs/linux/installation#the-home-manager-module
     }
     # Every Linux host shares this idle policy on purpose. Dim the screen and show a screensaver after two minutes, lock after
-    # five minutes, and keep the display on. Hosts stay on and never suspend. This replaces the default
+    # five minutes, and keep the display on. Idle never suspends a host. This replaces the default
     # timeouts of the Sway module and sets the same behaviors for Noctalia.
     (
       { config, pkgs, ... }:
@@ -164,6 +164,21 @@
     uutils-tar # https://search.nixos.org/packages?channel=unstable&type=packages&show=uutils-tar
     # keep-sorted end
   ]; # https://search.nixos.org/options?channel=unstable&query=environment.systemPackages&type=options#show=option%253Aenvironment.systemPackages
+
+  # Ignore the lid switch only on external power. On battery, the explicit logind defaults apply, so a closed lid suspends the host.
+  services.logind.settings.Login = {
+    HandleLidSwitch = "suspend"; # Default. https://search.nixos.org/options?channel=unstable&show=services.logind.settings
+    HandleLidSwitchDocked = "ignore"; # Default. https://search.nixos.org/options?channel=unstable&show=services.logind.settings
+    HandleLidSwitchExternalPower = "ignore"; # Overrides the default of suspend. https://search.nixos.org/options?channel=unstable&show=services.logind.settings
+    IdleAction = "ignore"; # Default. https://search.nixos.org/options?channel=unstable&show=services.logind.settings
+  };
+
+  systemd.sleep.settings.Sleep = {
+    AllowHibernation = true; # Default. https://search.nixos.org/options?channel=unstable&show=systemd.sleep.settings
+    AllowHybridSleep = true; # Default. https://search.nixos.org/options?channel=unstable&show=systemd.sleep.settings
+    AllowSuspend = true; # Default. https://search.nixos.org/options?channel=unstable&show=systemd.sleep.settings
+    AllowSuspendThenHibernate = true; # Default. https://search.nixos.org/options?channel=unstable&show=systemd.sleep.settings
+  };
 
   virtualisation.podman.enable = true;
 }
