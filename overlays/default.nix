@@ -212,6 +212,13 @@
         )
       );
 
+    # firebase-tools locks re2 1.24.0, which calls v8::String::Utf8Length.
+    # Node.js 26 removes that function, so build with Node.js 22. Remove after
+    # firebase-tools locks a re2 release that supports Node.js 26.
+    firebase-tools = prev.firebase-tools.override {
+      buildNpmPackage = prev.buildNpmPackage.override { nodejs = final.nodejs_22; };
+    };
+
     # Override nixpkgs terraform with the official HashiCorp binary, pinned via
     # .terraform-version and fetched from the HashiCorp release endpoint.
     terraform = final.callPackage ../pkgs/terraform.nix { };
