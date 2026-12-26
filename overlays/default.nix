@@ -93,6 +93,10 @@
       ) old.dependencies;
     });
 
+    # The ranger metadata name does not match the derivation pname, which fails
+    # pythonMetadataCheckPhase. Remove after nixpkgs-unstable fixes ranger.
+    ranger = prev.ranger.overridePythonAttrs { dontCheckPythonMetadata = true; };
+
     # libinput 1.32 adds LIBINPUT_CONFIG_SCROLL_CIRCULAR, which sway 1.12 does
     # not handle in a switch. Do not fail the build on that warning. Remove
     # after sway handles the new enumeration value.
