@@ -22,6 +22,7 @@
 
   # The Umbriel session has no input method daemon, so start ibus here. GNOME starts its own.
   systemd.user.services.ibus-daemon = {
+    after = [ "umbriel.service" ]; # Wait for the compositor to publish its display variables.
     description = "IBus input method daemon"; # https://search.nixos.org/options?channel=unstable&show=systemd.user.services
     partOf = [ "umbriel-session.target" ];
     serviceConfig = {
