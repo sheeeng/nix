@@ -117,6 +117,16 @@
       '';
     });
 
+    # Cargo places the generated man page at a different depth than build.rs
+    # expects, so the fixed path in postInstall does not exist. Locate it.
+    television = prev.television.overrideAttrs (old: {
+      postInstall =
+        builtins.replaceStrings
+          [ "installManPage target/${prev.stdenv.hostPlatform.rust.cargoShortTarget}/assets/tv.1" ]
+          [ "installManPage \"$(find target -name tv.1 -print -quit)\"" ]
+          old.postInstall;
+    });
+
     # @upstream-issue https://github.com/NixOS/nixpkgs/issues/573527
     # Prevent Atuin end-to-end tests from sourcing the host bash configuration,
     # which replaces the test PATH during unsandboxed Darwin builds.
