@@ -20,6 +20,17 @@
 
   systemd.user.services.noctalia.environment.LC_TIME = "en_US.UTF-8"; # The system time locale is Norwegian, which prints the weekday in Norwegian. https://search.nixos.org/options?channel=unstable&show=systemd.user.services
 
+  # The Umbriel session has no input method daemon, so start ibus here. GNOME starts its own.
+  systemd.user.services.ibus-daemon = {
+    description = "IBus input method daemon"; # https://search.nixos.org/options?channel=unstable&show=systemd.user.services
+    partOf = [ "umbriel-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.lib.getExe' config.i18n.inputMethod.package "ibus-daemon"} --replace --xim";
+      Restart = "on-failure";
+    };
+    wantedBy = [ "umbriel-session.target" ];
+  };
+
   home-manager.users."${config.system.primaryUser}".xdg.configFile = {
     # Noctalia reads every TOML file in ~/.config/noctalia. The Settings window writes to
     # ~/.local/state/noctalia/settings.toml, which overrides these declarative values.
