@@ -316,6 +316,16 @@
       doCheck = false;
     });
 
+    # FreeRDP 3.34.2 builds server/shadow/Mac/mac_clipboard.m, which uses the
+    # NSPasteboard accessBehavior API from the macOS 15.4 SDK. The Nix Darwin
+    # SDK does not declare it, so the build fails. Disable the unused shadow
+    # server on Darwin.
+    # @upstream-issue https://github.com/NixOS/nixpkgs/issues/TBD
+    freerdp = prev.freerdp.overrideAttrs (old: {
+      cmakeFlags =
+        (old.cmakeFlags or [ ]) ++ final.lib.optional final.stdenv.hostPlatform.isDarwin "-DWITH_SHADOW=OFF";
+    });
+
     # gnuplot 6.0.6 declares an info output but installs no Info files on
     # Darwin, so Nix rejects the build. Create the empty output directory.
     # @upstream-issue https://github.com/NixOS/nixpkgs/issues/TBD
