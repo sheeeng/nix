@@ -347,7 +347,24 @@
     # @upstream-issue https://github.com/NixOS/nixpkgs/issues/575989
     # Work around Python 3.14 fabric build failures.
     # Remove after the upstream package builds without this override.
+    # @upstream-issue https://github.com/NixOS/nixpkgs/issues/TBD
+    # Work around pykeepass 4.2.0 test failures. pyotp 2.12.5 rejects the short
+    # OTP secret in the test database. Remove after pykeepass or pyotp fixes it.
     pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+      (_pythonFinal: pythonPrev: {
+        pykeepass = pythonPrev.pykeepass.overridePythonAttrs (old: {
+          patches = (old.patches or [ ]) ++ [
+            (builtins.toFile "pykeepass-skip-otp-test.patch" ''
+              --- a/tests/tests.py
+              +++ b/tests/tests.py
+              @@ -149,2 +149,3 @@
+              +    @unittest.skip("The test database uses an OTP secret shorter than 80 bits")
+                   def test_find_entries_by_otp(self):
+                       results = self.kp.find_entries(otp='nonmatch', regex=True, flags='i')
+            '')
+          ];
+        });
+      })
       (
         _pythonFinal: pythonPrev:
         final.lib.optionalAttrs
