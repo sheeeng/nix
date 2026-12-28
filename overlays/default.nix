@@ -340,7 +340,16 @@
       (
         _pythonFinal: pythonPrev: {
           pykeepass = pythonPrev.pykeepass.overridePythonAttrs (old: {
-            disabledTests = (old.disabledTests or [ ]) ++ [ "test_find_entries_by_otp" ];
+            patches = (old.patches or [ ]) ++ [
+              (builtins.toFile "pykeepass-skip-otp-test.patch" ''
+                --- a/tests/tests.py
+                +++ b/tests/tests.py
+                @@ -149,2 +149,3 @@
+                +    @unittest.skip("The test database uses an OTP secret shorter than 80 bits")
+                     def test_find_entries_by_otp(self):
+                         results = self.kp.find_entries(otp='nonmatch', regex=True, flags='i')
+              '')
+            ];
           });
         }
       )
