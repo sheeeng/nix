@@ -124,6 +124,14 @@
     settings.model.default = "deepseek/deepseek-v4-flash";
   };
 
+  i18n.inputMethod = {
+    enable = true; # https://search.nixos.org/options?channel=unstable&show=i18n.inputMethod.enable
+    ibus.engines = with pkgs.ibus-engines; [
+      libpinyin # https://search.nixos.org/packages?channel=unstable&type=packages&show=ibus-engine-libpinyin (Simplified + Traditional Chinese Pinyin)
+    ];
+    type = "ibus"; # https://search.nixos.org/options?channel=unstable&show=i18n.inputMethod.type
+  };
+
   services.mullvad-vpn.enable = true;
 
   # Mullvad drops Tailscale traffic unless it carries the Mullvad exclusion marks.
