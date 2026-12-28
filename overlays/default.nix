@@ -298,6 +298,14 @@
       doCheck = false;
     });
 
+    # The exec_unit_tests integration tests fail 13 of 15 cases on the p50 build.
+    # Each test runs the testing-commandline helper binary and cannot resolve it
+    # in the Nix build directory. The cache does not hold this build, so skip the
+    # check phase locally.
+    uutils-findutils = prev.uutils-findutils.overrideAttrs (_old: {
+      doCheck = false;
+    });
+
     # gnuplot 6.0.6 declares an info output but installs no Info files on
     # Darwin, so Nix rejects the build. Create the empty output directory.
     # @upstream-issue https://github.com/NixOS/nixpkgs/issues/TBD
