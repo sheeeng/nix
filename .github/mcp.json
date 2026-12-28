@@ -14,7 +14,7 @@
         "--rm",
         "-i",
         "--mount",
-        "type=bind,src=${workspaceFolder},dst=/workspace",
+        "type=bind,src=${PWD},dst=/workspace",
         "mcp/git"
       ],
       "command": "docker",
