@@ -278,7 +278,6 @@ in
     gdm.enable = true;
   };
   services.desktopManager.gnome.enable = true;
-  services.fprintd.enable = true;
   services.tailscale.enable = true;
 
   # OpenSSH server, reachable only from the same subnet through the firewall rule above.
