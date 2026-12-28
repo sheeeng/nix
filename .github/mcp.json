@@ -1,11 +1,12 @@
 {
-  "servers": {
+  "mcpServers": {
     "everything": {
       "args": [
         "-y",
         "@modelcontextprotocol/server-everything"
       ],
-      "command": "npx"
+      "command": "npx",
+      "type": "local"
     },
     "git": {
       "args": [
@@ -13,10 +14,11 @@
         "--rm",
         "-i",
         "--mount",
-        "type=bind,src=${workspaceFolder},dst=/workspace",
+        "type=bind,src=${PWD},dst=/workspace",
         "mcp/git"
       ],
-      "command": "docker"
+      "command": "docker",
+      "type": "local"
     },
     "github-remote": {
       "type": "http",
@@ -27,7 +29,8 @@
         "-y",
         "@modelcontextprotocol/server-memory"
       ],
-      "command": "npx"
+      "command": "npx",
+      "type": "local"
     },
     "terraform": {
       "args": [
@@ -36,7 +39,8 @@
         "--rm",
         "hashicorp/terraform-mcp-server"
       ],
-      "command": "docker"
+      "command": "docker",
+      "type": "local"
     },
     "time": {
       "args": [
@@ -45,7 +49,8 @@
         "--rm",
         "mcp/time"
       ],
-      "command": "docker"
+      "command": "docker",
+      "type": "local"
     }
   }
 }
