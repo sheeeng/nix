@@ -278,6 +278,8 @@ in
     gdm.enable = true;
   };
   services.desktopManager.gnome.enable = true;
+  # The fingerprint reader 138a:0090 has no working driver, so services.fprintd stays disabled.
+  # The vfs0090 driver listed on the wiki is marked as broken. https://wiki.nixos.org/wiki/Fingerprint_scanner
   services.tailscale.enable = true;
 
   # OpenSSH server, reachable only from the same subnet through the firewall rule above.
