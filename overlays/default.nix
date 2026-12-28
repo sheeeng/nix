@@ -315,6 +315,20 @@
       '';
     });
 
+    # GNU Make 4.2.1 compiles its bundled glob.c on Darwin. Its old realloc
+    # calls pass a char ** argument, which current Clang rejects. Mono uses
+    # gnumake42, so KeePass fails to build without this override.
+    # @upstream-issue https://github.com/NixOS/nixpkgs/issues/TBD
+    gnumake42 = prev.gnumake42.overrideAttrs (
+      old:
+      final.lib.optionalAttrs final.stdenv.hostPlatform.isDarwin {
+        env = (old.env or { }) // {
+          NIX_CFLAGS_COMPILE =
+            toString (old.env.NIX_CFLAGS_COMPILE or "") + " -Wno-error=incompatible-pointer-types";
+        };
+      }
+    );
+
     # Disable flaky performance test in jsonpath-python that fails in the Nix sandbox.
     # The test_cache_hit_rate test compares timing which is unreliable in sandboxed builds.
     python313Packages = prev.python313Packages.overrideScope (
