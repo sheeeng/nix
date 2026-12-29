@@ -323,7 +323,21 @@
     # @upstream-issue https://github.com/NixOS/nixpkgs/issues/TBD
     freerdp = prev.freerdp.overrideAttrs (old: {
       cmakeFlags =
-        (old.cmakeFlags or [ ]) ++ final.lib.optional final.stdenv.hostPlatform.isDarwin "-DWITH_SHADOW=OFF";
+        (old.cmakeFlags or [ ])
+        ++ final.lib.optional final.stdenv.hostPlatform.isDarwin "-DWITH_SHADOW=OFF";
+    });
+
+    # The lldb driver signs itself with `xcrun codesign` on Darwin. The Nix
+    # build sandbox does not provide `codesign` to `xcrun`, so the link step
+    # fails. Provide `codesign` from `sigtool` and point CMake at it.
+    # @upstream-issue https://github.com/NixOS/nixpkgs/issues/TBD
+    lldb = prev.lldb.overrideAttrs (old: {
+      cmakeFlags =
+        (old.cmakeFlags or [ ])
+        ++ final.lib.optional final.stdenv.hostPlatform.isDarwin "-DCMAKE_CODESIGN=${final.lib.getExe' final.darwin.sigtool "codesign"}";
+      nativeBuildInputs =
+        (old.nativeBuildInputs or [ ])
+        ++ final.lib.optional final.stdenv.hostPlatform.isDarwin final.darwin.sigtool;
     });
 
     # gnuplot 6.0.6 declares an info output but installs no Info files on
